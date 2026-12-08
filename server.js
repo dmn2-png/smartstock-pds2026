@@ -29,7 +29,6 @@ app.use('/api/itens', itensRoutes);
 app.use('/api/movimentacoes', movimentacoesRoutes);
 app.use('/api/checklists', checklistsRoutes);
 app.use('/api/resumo', resumoRoutes);
-app.use('/api/checklists', checklistsRoutes)
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok', sistema: 'SmartStock' }));
 
