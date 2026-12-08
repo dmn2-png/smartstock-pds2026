@@ -1,190 +1,588 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmartStock</title>
-<script>if (!localStorage.getItem('smartstock_token')) location.replace('login.html');</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<div class="app">
-  <nav class="sb" aria-label="Menu principal">
-    <div class="logo"><div class="logo-i"><i class="fa-solid fa-boxes-stacked"></i></div><div><b>SmartStock</b><span>GESTÃO DE ALMOXARIFADO</span></div></div>
-    <div class="sl">OPERAÇÃO</div>
-    <button class="n" data-ir="inicio"><i class="fa-solid fa-house"></i>Início</button>
-    <button class="n" data-ir="estoque"><i class="fa-solid fa-boxes-stacked"></i>Estoque</button>
-    <button class="n" data-ir="checklists"><i class="fa-solid fa-clipboard-check"></i>Checklists<em class="tag">V2.0</em></button>
-    <button class="n" data-ir="movimentacoes"><i class="fa-solid fa-right-left"></i>Movimentações</button>
-    <button class="n" data-ir="usuario"><i class="fa-solid fa-user"></i>Usuário</button>
-    <div class="sl adm" data-admin>PARTE EXCLUSIVA ADM</div>
-    <button class="n" data-ir="funcionarios" data-admin><i class="fa-solid fa-users"></i>Funcionários</button>
-    <button class="n" data-ir="cadastro" data-admin><i class="fa-solid fa-box-open"></i>Cadastro de Itens</button>
-    <button class="n" data-ir="categorias" data-admin><i class="fa-solid fa-tags"></i>Categorias</button>
-    <div class="rodape">
-      <div class="quem"><div><b id="eu-nome"></b><span id="eu-cargo"></span></div><i class="ponto"></i></div>
-      <button class="sair" data-acao="sair"><i class="fa-solid fa-right-from-bracket"></i>Sair</button>
-    </div>
-  </nav>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>SmartStock</title>
+        <script>
+            if (!localStorage.getItem("smartstock_token"))
+                location.replace("login.html");
+        </script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+            rel="stylesheet"
+        />
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        />
+        <link rel="stylesheet" href="css/style.css" />
+    </head>
+    <body>
+        <div class="app">
+            <nav class="sb" aria-label="Menu principal">
+                <div class="logo">
+                    <div class="logo-i">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                    </div>
+                    <div>
+                        <b>SmartStock</b><span>GESTÃO DE ALMOXARIFADO</span>
+                    </div>
+                </div>
+                <div class="sl">OPERAÇÃO</div>
+                <button class="n" data-ir="inicio">
+                    <i class="fa-solid fa-house"></i>Início
+                </button>
+                <button class="n" data-ir="estoque">
+                    <i class="fa-solid fa-boxes-stacked"></i>Estoque
+                </button>
+                <button class="n" data-ir="checklists">
+                    <i class="fa-solid fa-clipboard-check"></i>Checklists<em
+                        class="tag"
+                        >V2.0</em
+                    >
+                </button>
+                <button class="n" data-ir="movimentacoes">
+                    <i class="fa-solid fa-right-left"></i>Movimentações
+                </button>
+                <button class="n" data-ir="usuario">
+                    <i class="fa-solid fa-user"></i>Usuário
+                </button>
+                <div class="sl adm" data-admin>PARTE EXCLUSIVA ADM</div>
+                <button class="n" data-ir="funcionarios" data-admin>
+                    <i class="fa-solid fa-users"></i>Funcionários
+                </button>
+                <button class="n" data-ir="cadastro" data-admin>
+                    <i class="fa-solid fa-box-open"></i>Cadastro de Itens
+                </button>
+                <button class="n" data-ir="categorias" data-admin>
+                    <i class="fa-solid fa-tags"></i>Categorias
+                </button>
+                <div class="rodape">
+                    <div class="quem">
+                        <div>
+                            <b id="eu-nome"></b><span id="eu-cargo"></span>
+                        </div>
+                        <i class="ponto"></i>
+                    </div>
+                    <button class="sair" data-acao="sair">
+                        <i class="fa-solid fa-right-from-bracket"></i>Sair
+                    </button>
+                </div>
+            </nav>
 
-  <main class="main">
-    <section id="view-inicio" class="view">
-      <header class="ph"><h1>Painel geral</h1><p>Visão consolidada do almoxarifado — v2.0</p></header>
-      <div class="stats">
-        <div class="card stat"><span class="rotulo">MOVIMENTAÇÕES HOJE</span><div class="valor" id="st-hoje">–</div></div>
-        <div class="card stat"><span class="rotulo">ABAIXO DO MÍNIMO</span><div class="valor alerta" id="st-falta">–</div></div>
-        <div class="card stat"><span class="rotulo">ITENS EM ESTOQUE (UNIDADES)</span><div class="valor" id="st-total">–</div></div>
-      </div>
-      <div class="rapidas">
-        <button class="btn btn-moss" data-acao="mov" data-tipo="entrada"><i class="fa-solid fa-arrow-down"></i> Registrar entrada</button>
-        <button class="btn btn-rust" data-acao="mov" data-tipo="saida"><i class="fa-solid fa-arrow-up"></i> Registrar saída</button>
-        <button class="btn btn-ghost" data-ir="estoque">Ver estoque completo</button>
-      </div>
-      <div class="card painel"><h2><i class="fa-solid fa-clock-rotate-left"></i> Últimas movimentações feitas por você:</h2><div class="scroll" id="inicio-movs"></div></div>
-    </section>
+            <main class="main">
+                <section id="view-inicio" class="view">
+                    <header class="ph">
+                        <h1>Painel geral</h1>
+                        <p>Visão consolidada do almoxarifado — v2.0</p>
+                    </header>
+                    <div class="stats">
+                        <div class="card stat">
+                            <span class="rotulo">MOVIMENTAÇÕES HOJE</span>
+                            <div class="valor" id="st-hoje">–</div>
+                        </div>
+                        <div class="card stat">
+                            <span class="rotulo">ABAIXO DO MÍNIMO</span>
+                            <div class="valor alerta" id="st-falta">–</div>
+                        </div>
+                        <div class="card stat">
+                            <span class="rotulo"
+                                >ITENS EM ESTOQUE (UNIDADES)</span
+                            >
+                            <div class="valor" id="st-total">–</div>
+                        </div>
+                    </div>
+                    <div class="rapidas">
+                        <button
+                            class="btn btn-moss"
+                            data-acao="mov"
+                            data-tipo="entrada"
+                        >
+                            <i class="fa-solid fa-arrow-down"></i> Registrar
+                            entrada
+                        </button>
+                        <button
+                            class="btn btn-rust"
+                            data-acao="mov"
+                            data-tipo="saida"
+                        >
+                            <i class="fa-solid fa-arrow-up"></i> Registrar saída
+                        </button>
+                        <button class="btn btn-ghost" data-ir="estoque">
+                            Ver estoque completo
+                        </button>
+                    </div>
+                    <div class="card painel">
+                        <h2>
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            Últimas movimentações feitas por você:
+                        </h2>
+                        <div class="scroll" id="inicio-movs"></div>
+                    </div>
+                </section>
 
-    <section id="view-estoque" class="view hidden">
-      <header class="ph ph-flex"><div><h1>Estoque</h1><p>Consulta de itens disponíveis — RF07 / UC005</p></div>
-        <button class="btn btn-amber" data-acao="novo-item" data-admin>+ Novo item</button></header>
-      <div class="card barra">
-        <input id="est-busca" type="search" placeholder="Buscar por item ou categoria..." aria-label="Buscar">
-        <select id="est-categoria" aria-label="Categoria"><option value="">Todas as categorias</option></select>
-        <select id="est-ordem" aria-label="Ordem"><option value="az">Ordem: A-Z</option><option value="za">Ordem: Z-A</option><option value="mais">Mais unidades</option><option value="menos">Menos unidades</option></select>
-      </div>
-      <div class="card scroll" id="est-tabela"></div>
-    </section>
+                <section id="view-estoque" class="view hidden">
+                    <header class="ph ph-flex">
+                        <div>
+                            <h1>Estoque</h1>
+                            <p>Consulta de itens disponíveis — RF07 / UC005</p>
+                        </div>
+                        <button
+                            class="btn btn-amber"
+                            data-acao="novo-item"
+                            data-admin
+                        >
+                            + Novo item
+                        </button>
+                    </header>
+                    <div class="card barra">
+                        <input
+                            id="est-busca"
+                            type="search"
+                            placeholder="Buscar por item ou categoria..."
+                            aria-label="Buscar"
+                        />
+                        <select id="est-categoria" aria-label="Categoria">
+                            <option value="">Todas as categorias</option>
+                        </select>
+                        <select id="est-ordem" aria-label="Ordem">
+                            <option value="az">Ordem: A-Z</option>
+                            <option value="za">Ordem: Z-A</option>
+                            <option value="mais">Mais unidades</option>
+                            <option value="menos">Menos unidades</option>
+                        </select>
+                    </div>
+                    <div class="card scroll" id="est-tabela"></div>
+                </section>
 
-    <section id="view-checklists" class="view hidden">
-      <header class="ph ph-flex"><div><h1>Checklists de <span id="ck-nome"></span></h1><p id="ck-contador">Seu checklist pessoal — só você vê</p></div>
-        <button class="btn btn-amber" data-acao="novo-check">+ Novo item do checklist</button></header>
-      <div class="card checklist scroll" id="ck-lista"></div>
-    </section>
+                <section id="view-checklists" class="view hidden">
+                    <header class="ph ph-flex">
+                        <div>
+                            <h1>Checklists de <span id="ck-nome"></span></h1>
+                            <p id="ck-contador">
+                                Seu checklist pessoal — só você vê
+                            </p>
+                        </div>
+                        <button class="btn btn-amber" data-acao="novo-check">
+                            + Novo item do checklist
+                        </button>
+                    </header>
+                    <div class="card checklist scroll" id="ck-lista"></div>
+                </section>
 
-    <section id="view-movimentacoes" class="view hidden">
-      <header class="ph ph-flex"><div><h1>Movimentações</h1><p>Histórico completo de entradas e saídas — RF05 / RF06 / RF08</p></div>
-        <div class="rapidas" style="margin:0"><button class="btn btn-moss" data-acao="mov" data-tipo="entrada">↓ Registrar entrada</button><button class="btn btn-rust" data-acao="mov" data-tipo="saida">↑ Registrar saída</button></div></header>
-      <div class="card barra">
-        <select id="mov-tipo" aria-label="Tipo"><option value="">Todos os tipos</option><option value="entrada">Entrada</option><option value="saida">Saída</option></select>
-        <input id="mov-inicio" type="date" aria-label="De" style="flex:none;width:auto"><input id="mov-fim" type="date" aria-label="Até" style="flex:none;width:auto">
-        <label style="display:flex;align-items:center;gap:8px;margin:0;font-size:14px;color:var(--ink)"><input id="mov-minhas" type="checkbox"> Só as minhas</label>
-      </div>
-      <div class="card scroll" id="mov-tabela"></div>
-    </section>
+                <section id="view-movimentacoes" class="view hidden">
+                    <header class="ph ph-flex">
+                        <div>
+                            <h1>Movimentações</h1>
+                            <p>
+                                Histórico completo de entradas e saídas — RF05 /
+                                RF06 / RF08
+                            </p>
+                        </div>
+                        <div class="rapidas" style="margin: 0">
+                            <button
+                                class="btn btn-moss"
+                                data-acao="mov"
+                                data-tipo="entrada"
+                            >
+                                ↓ Registrar entrada</button
+                            ><button
+                                class="btn btn-rust"
+                                data-acao="mov"
+                                data-tipo="saida"
+                            >
+                                ↑ Registrar saída
+                            </button>
+                        </div>
+                    </header>
+                    <div class="card barra">
+                        <select id="mov-tipo" aria-label="Tipo">
+                            <option value="">Todos os tipos</option>
+                            <option value="entrada">Entrada</option>
+                            <option value="saida">Saída</option>
+                        </select>
+                        <input
+                            id="mov-inicio"
+                            type="date"
+                            aria-label="De"
+                            style="flex: none; width: auto"
+                        /><input
+                            id="mov-fim"
+                            type="date"
+                            aria-label="Até"
+                            style="flex: none; width: auto"
+                        />
+                        <label
+                            style="
+                                display: flex;
+                                align-items: center;
+                                gap: 8px;
+                                margin: 0;
+                                font-size: 14px;
+                                color: var(--ink);
+                            "
+                            ><input id="mov-minhas" type="checkbox" /> Só as
+                            minhas</label
+                        >
+                    </div>
+                    <div class="card scroll" id="mov-tabela"></div>
+                </section>
 
-    <section id="view-usuario" class="view hidden">
-      <header class="ph"><h1>Perfil de Usuário</h1><p>Informações da sua conta e alteração de senha — v2.0</p></header>
-      <div class="card perfil">
-        <div class="quem-grande"><div class="avatar"><i class="fa-solid fa-user"></i></div>
-          <div><h2 id="usr-nome"></h2><p id="usr-email" style="color:var(--soft)"></p><span id="usr-cargo"></span></div></div>
-        <hr>
-        <form id="form-senha">
-          <p class="lab" style="font-size:12px;margin-bottom:12px">ALTERAR SENHA</p>
-          <div class="erro-form" id="senha-erro" role="alert"></div>
-          <div class="campo"><label class="lab" for="senha-atual">SENHA ATUAL</label><input id="senha-atual" type="password" autocomplete="current-password" required></div>
-          <div class="linha2">
-            <div class="campo"><label class="lab" for="senha-nova">NOVA SENHA</label><input id="senha-nova" type="password" autocomplete="new-password" minlength="6" required></div>
-            <div class="campo"><label class="lab" for="senha-conf">CONFIRMAR</label><input id="senha-conf" type="password" autocomplete="new-password" required></div>
-          </div>
-          <button type="submit" class="btn btn-dark">Salvar nova senha</button>
-        </form>
-        <hr>
-        <div style="text-align:right"><button class="btn btn-rust" data-acao="sair">Encerrar Sessão</button></div>
-      </div>
-    </section>
+                <section id="view-usuario" class="view hidden">
+                    <header class="ph">
+                        <h1>Perfil de Usuário</h1>
+                        <p>
+                            Informações da sua conta e alteração de senha — v2.0
+                        </p>
+                    </header>
+                    <div class="card perfil">
+                        <div class="quem-grande">
+                            <div class="avatar">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div>
+                                <h2 id="usr-nome"></h2>
+                                <p
+                                    id="usr-email"
+                                    style="color: var(--soft)"
+                                ></p>
+                                <span id="usr-cargo"></span>
+                            </div>
+                        </div>
+                        <hr />
+                        <form id="form-senha">
+                            <p
+                                class="lab"
+                                style="font-size: 12px; margin-bottom: 12px"
+                            >
+                                ALTERAR SENHA
+                            </p>
+                            <div
+                                class="erro-form"
+                                id="senha-erro"
+                                role="alert"
+                            ></div>
+                            <div class="campo">
+                                <label class="lab" for="senha-atual"
+                                    >SENHA ATUAL</label
+                                ><input
+                                    id="senha-atual"
+                                    type="password"
+                                    autocomplete="current-password"
+                                    required
+                                />
+                            </div>
+                            <div class="linha2">
+                                <div class="campo">
+                                    <label class="lab" for="senha-nova"
+                                        >NOVA SENHA</label
+                                    ><input
+                                        id="senha-nova"
+                                        type="password"
+                                        autocomplete="new-password"
+                                        minlength="6"
+                                        required
+                                    />
+                                </div>
+                                <div class="campo">
+                                    <label class="lab" for="senha-conf"
+                                        >CONFIRMAR</label
+                                    ><input
+                                        id="senha-conf"
+                                        type="password"
+                                        autocomplete="new-password"
+                                        required
+                                    />
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-dark">
+                                Salvar nova senha
+                            </button>
+                        </form>
+                        <hr />
+                        <div style="text-align: right">
+                            <button class="btn btn-rust" data-acao="sair">
+                                Encerrar Sessão
+                            </button>
+                        </div>
+                    </div>
+                </section>
 
-    <section id="view-funcionarios" class="view hidden">
-      <header class="ph ph-flex"><div><h1>Funcionários</h1><p>Cadastro de acesso ao sistema — RF01 / UC007 / UC008</p></div>
-        <button class="btn btn-amber" data-acao="novo-func">+ Novo funcionário</button></header>
-      <div class="card scroll" id="func-tabela"></div>
-    </section>
+                <section id="view-funcionarios" class="view hidden">
+                    <header class="ph ph-flex">
+                        <div>
+                            <h1>Funcionários</h1>
+                            <p>
+                                Cadastro de acesso ao sistema — RF01 / UC007 /
+                                UC008
+                            </p>
+                        </div>
+                        <button class="btn btn-amber" data-acao="novo-func">
+                            + Novo funcionário
+                        </button>
+                    </header>
+                    <div class="card scroll" id="func-tabela"></div>
+                </section>
 
-    <section id="view-cadastro" class="view hidden">
-      <header class="ph"><h1>Cadastro de Itens</h1><p>Adicionar produto ao catálogo — RF02 (para editar ou excluir, use a tela Estoque)</p></header>
-      <form class="card form-card" id="form-cadastro">
-        <div class="erro-form" id="cad-erro" role="alert"></div>
-        <div class="campo"><label class="lab" for="cad-nome">NOME DO ITEM</label><input id="cad-nome" placeholder="Ex: Chave de Fenda Philips 1/4" required></div>
-        <div class="campo"><label class="lab" for="cad-categoria">CATEGORIA</label><select id="cad-categoria"><option value="">Sem categoria</option></select></div>
-        <div class="linha2" style="grid-template-columns:repeat(3,1fr)">
-          <div class="campo"><label class="lab" for="cad-qtd">QTD. INICIAL</label><input id="cad-qtd" type="number" min="0" step="1" value="0"></div>
-          <div class="campo"><label class="lab" for="cad-min">QTD. MÍNIMA</label><input id="cad-min" type="number" min="0" step="1" value="0"></div>
-          <div class="campo"><label class="lab" for="cad-un">UNIDADE</label><input id="cad-un" value="un"></div>
+                <section id="view-cadastro" class="view hidden">
+                    <header class="ph">
+                        <h1>Cadastro de Itens</h1>
+                        <p>
+                            Adicionar produto ao catálogo — RF02 (para editar ou
+                            excluir, use a tela Estoque)
+                        </p>
+                    </header>
+                    <form class="card form-card" id="form-cadastro">
+                        <div class="erro-form" id="cad-erro" role="alert"></div>
+                        <div class="campo">
+                            <label class="lab" for="cad-nome"
+                                >NOME DO ITEM</label
+                            ><input
+                                id="cad-nome"
+                                placeholder="Ex: Chave de Fenda Philips 1/4"
+                                required
+                            />
+                        </div>
+                        <div class="campo">
+                            <label class="lab" for="cad-categoria"
+                                >CATEGORIA</label
+                            ><select id="cad-categoria">
+                                <option value="">Sem categoria</option>
+                            </select>
+                        </div>
+                        <div
+                            class="linha2"
+                            style="grid-template-columns: repeat(3, 1fr)"
+                        >
+                            <div class="campo">
+                                <label class="lab" for="cad-qtd"
+                                    >QTD. INICIAL</label
+                                ><input
+                                    id="cad-qtd"
+                                    type="number"
+                                    min="0"
+                                    step="1"
+                                    value="0"
+                                />
+                            </div>
+                            <div class="campo">
+                                <label class="lab" for="cad-min"
+                                    >QTD. MÍNIMA</label
+                                ><input
+                                    id="cad-min"
+                                    type="number"
+                                    min="0"
+                                    step="1"
+                                    value="0"
+                                />
+                            </div>
+                            <div class="campo">
+                                <label class="lab" for="cad-un">UNIDADE</label
+                                ><input id="cad-un" value="un" />
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-amber cheio">
+                            Salvar Item no Estoque
+                        </button>
+                    </form>
+                </section>
+
+                <section id="view-categorias" class="view hidden">
+                    <header class="ph ph-flex">
+                        <div>
+                            <h1>Categorias</h1>
+                            <p>Organização dos itens — RF03</p>
+                        </div>
+                        <button class="btn btn-amber" data-acao="nova-cat">
+                            + Nova categoria
+                        </button>
+                    </header>
+                    <div class="card scroll" id="cat-tabela"></div>
+                </section>
+            </main>
         </div>
-        <button type="submit" class="btn btn-amber cheio">Salvar Item no Estoque</button>
-      </form>
-    </section>
 
-    <section id="view-categorias" class="view hidden">
-      <header class="ph ph-flex"><div><h1>Categorias</h1><p>Organização dos itens — RF03</p></div>
-        <button class="btn btn-amber" data-acao="nova-cat">+ Nova categoria</button></header>
-      <div class="card scroll" id="cat-tabela"></div>
-    </section>
-  </main>
-</div>
+        <!-- ============ MODAIS ============ -->
+        <div class="fundo" id="modal-mov">
+            <form class="modal" id="form-mov">
+                <h3 id="mov-titulo">Registrar entrada</h3>
+                <p class="sub" id="mov-sub"></p>
+                <div class="erro-form" id="mov-erro" role="alert"></div>
+                <div class="campo">
+                    <label class="lab" for="mov-item">ITEM</label
+                    ><select id="mov-item" required></select>
+                </div>
+                <p class="sub" id="mov-disp" style="margin: -6px 0 12px"></p>
+                <div class="campo">
+                    <label class="lab" for="mov-qtd">QUANTIDADE</label
+                    ><input
+                        id="mov-qtd"
+                        type="number"
+                        min="1"
+                        step="1"
+                        required
+                    />
+                </div>
+                <div class="campo">
+                    <label class="lab" for="mov-obs"
+                        >OBSERVAÇÃO (OPCIONAL)</label
+                    ><input id="mov-obs" maxlength="200" />
+                </div>
+                <p class="sub" id="mov-resp"></p>
+                <div class="acoes-modal">
+                    <button type="button" class="btn btn-ghost" data-fechar>
+                        Cancelar</button
+                    ><button type="submit" class="btn" id="mov-confirmar">
+                        Confirmar
+                    </button>
+                </div>
+            </form>
+        </div>
 
-<!-- ============ MODAIS ============ -->
-<div class="fundo" id="modal-mov"><form class="modal" id="form-mov">
-  <h3 id="mov-titulo">Registrar entrada</h3><p class="sub" id="mov-sub"></p>
-  <div class="erro-form" id="mov-erro" role="alert"></div>
-  <div class="campo"><label class="lab" for="mov-item">ITEM</label><select id="mov-item" required></select></div>
-  <p class="sub" id="mov-disp" style="margin:-6px 0 12px"></p>
-  <div class="campo"><label class="lab" for="mov-qtd">QUANTIDADE</label><input id="mov-qtd" type="number" min="1" step="1" required></div>
-  <div class="campo"><label class="lab" for="mov-obs">OBSERVAÇÃO (OPCIONAL)</label><input id="mov-obs" maxlength="200"></div>
-  <p class="sub" id="mov-resp"></p>
-  <div class="acoes-modal"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button type="submit" class="btn" id="mov-confirmar">Confirmar</button></div>
-</form></div>
+        <div class="fundo" id="modal-item">
+            <form class="modal" id="form-item">
+                <h3>Editar item</h3>
+                <p class="sub">
+                    A quantidade não é editável aqui: use entrada e saída.
+                </p>
+                <div class="erro-form" id="item-erro" role="alert"></div>
+                <input type="hidden" id="item-id" />
+                <div class="campo">
+                    <label class="lab" for="item-nome">NOME</label
+                    ><input id="item-nome" required />
+                </div>
+                <div class="campo">
+                    <label class="lab" for="item-categoria">CATEGORIA</label
+                    ><select id="item-categoria">
+                        <option value="">Sem categoria</option>
+                    </select>
+                </div>
+                <div class="linha2">
+                    <div class="campo">
+                        <label class="lab" for="item-min"
+                            >QUANTIDADE MÍNIMA</label
+                        ><input id="item-min" type="number" min="0" step="1" />
+                    </div>
+                    <div class="campo">
+                        <label class="lab" for="item-un">UNIDADE</label
+                        ><input id="item-un" />
+                    </div>
+                </div>
+                <div class="campo">
+                    <label class="lab" for="item-desc">DESCRIÇÃO</label
+                    ><input id="item-desc" />
+                </div>
+                <div class="acoes-modal">
+                    <button type="button" class="btn btn-ghost" data-fechar>
+                        Cancelar</button
+                    ><button type="submit" class="btn btn-dark">Salvar</button>
+                </div>
+            </form>
+        </div>
 
-<div class="fundo" id="modal-item"><form class="modal" id="form-item">
-  <h3>Editar item</h3><p class="sub">A quantidade não é editável aqui: use entrada e saída.</p>
-  <div class="erro-form" id="item-erro" role="alert"></div>
-  <input type="hidden" id="item-id">
-  <div class="campo"><label class="lab" for="item-nome">NOME</label><input id="item-nome" required></div>
-  <div class="campo"><label class="lab" for="item-categoria">CATEGORIA</label><select id="item-categoria"><option value="">Sem categoria</option></select></div>
-  <div class="linha2">
-    <div class="campo"><label class="lab" for="item-min">QUANTIDADE MÍNIMA</label><input id="item-min" type="number" min="0" step="1"></div>
-    <div class="campo"><label class="lab" for="item-un">UNIDADE</label><input id="item-un"></div>
-  </div>
-  <div class="campo"><label class="lab" for="item-desc">DESCRIÇÃO</label><input id="item-desc"></div>
-  <div class="acoes-modal"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button type="submit" class="btn btn-dark">Salvar</button></div>
-</form></div>
+        <div class="fundo" id="modal-cat">
+            <form class="modal" id="form-cat">
+                <h3 id="cat-titulo">Nova categoria</h3>
+                <p class="sub">Categorias ajudam a localizar os itens.</p>
+                <div class="erro-form" id="cat-erro" role="alert"></div>
+                <input type="hidden" id="cat-id" />
+                <div class="campo">
+                    <label class="lab" for="cat-nome">NOME</label
+                    ><input id="cat-nome" required />
+                </div>
+                <div class="campo">
+                    <label class="lab" for="cat-desc"
+                        >DESCRIÇÃO (OPCIONAL)</label
+                    ><input id="cat-desc" />
+                </div>
+                <div class="acoes-modal">
+                    <button type="button" class="btn btn-ghost" data-fechar>
+                        Cancelar</button
+                    ><button type="submit" class="btn btn-dark">Salvar</button>
+                </div>
+            </form>
+        </div>
 
-<div class="fundo" id="modal-cat"><form class="modal" id="form-cat">
-  <h3 id="cat-titulo">Nova categoria</h3><p class="sub">Categorias ajudam a localizar os itens.</p>
-  <div class="erro-form" id="cat-erro" role="alert"></div>
-  <input type="hidden" id="cat-id">
-  <div class="campo"><label class="lab" for="cat-nome">NOME</label><input id="cat-nome" required></div>
-  <div class="campo"><label class="lab" for="cat-desc">DESCRIÇÃO (OPCIONAL)</label><input id="cat-desc"></div>
-  <div class="acoes-modal"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button type="submit" class="btn btn-dark">Salvar</button></div>
-</form></div>
+        <div class="fundo" id="modal-func">
+            <form class="modal" id="form-func">
+                <h3 id="func-titulo">Novo funcionário</h3>
+                <p class="sub">Define o acesso ao sistema.</p>
+                <div class="erro-form" id="func-erro" role="alert"></div>
+                <input type="hidden" id="func-id" />
+                <div class="campo">
+                    <label class="lab" for="func-nome">NOME COMPLETO</label
+                    ><input id="func-nome" required />
+                </div>
+                <div class="campo">
+                    <label class="lab" for="func-email"
+                        >E-MAIL (USADO NO LOGIN)</label
+                    ><input id="func-email" type="email" required />
+                </div>
+                <div class="campo">
+                    <label class="lab" for="func-senha" id="func-senha-lab"
+                        >SENHA</label
+                    ><input
+                        id="func-senha"
+                        type="password"
+                        autocomplete="new-password"
+                        placeholder="Mínimo 6 caracteres"
+                    />
+                </div>
+                <div class="campo">
+                    <label class="lab" for="func-cargo">CARGO</label
+                    ><select id="func-cargo">
+                        <option value="funcionario">Funcionário</option>
+                        <option value="gerente">Gerente</option>
+                    </select>
+                </div>
+                <div class="acoes-modal">
+                    <button type="button" class="btn btn-ghost" data-fechar>
+                        Cancelar</button
+                    ><button type="submit" class="btn btn-dark">Salvar</button>
+                </div>
+            </form>
+        </div>
 
-<div class="fundo" id="modal-func"><form class="modal" id="form-func">
-  <h3 id="func-titulo">Novo funcionário</h3><p class="sub">Define o acesso ao sistema.</p>
-  <div class="erro-form" id="func-erro" role="alert"></div>
-  <input type="hidden" id="func-id">
-  <div class="campo"><label class="lab" for="func-nome">NOME COMPLETO</label><input id="func-nome" required></div>
-  <div class="campo"><label class="lab" for="func-email">E-MAIL (USADO NO LOGIN)</label><input id="func-email" type="email" required></div>
-  <div class="campo"><label class="lab" for="func-senha" id="func-senha-lab">SENHA</label><input id="func-senha" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>
-  <div class="campo"><label class="lab" for="func-cargo">CARGO</label><select id="func-cargo"><option value="funcionario">Funcionário</option><option value="gerente">Gerente</option></select></div>
-  <div class="acoes-modal"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button type="submit" class="btn btn-dark">Salvar</button></div>
-</form></div>
+        <div class="fundo" id="modal-check">
+            <form class="modal" id="form-check">
+                <h3 id="check-titulo">Novo item do checklist</h3>
+                <p class="sub">Só você vê o seu checklist.</p>
+                <div class="erro-form" id="check-erro" role="alert"></div>
+                <input type="hidden" id="check-id" />
+                <div class="campo">
+                    <label class="lab" for="check-texto"
+                        >O QUE PRECISA SER FEITO</label
+                    ><input id="check-texto" maxlength="200" required />
+                </div>
+                <div class="campo">
+                    <label class="lab" for="check-prazo">PRAZO (OPCIONAL)</label
+                    ><input id="check-prazo" type="date" />
+                </div>
+                <div class="acoes-modal">
+                    <button type="button" class="btn btn-ghost" data-fechar>
+                        Cancelar</button
+                    ><button type="submit" class="btn btn-amber">Salvar</button>
+                </div>
+            </form>
+        </div>
 
-<div class="fundo" id="modal-check"><form class="modal" id="form-check">
-  <h3 id="check-titulo">Novo item do checklist</h3><p class="sub">Só você vê o seu checklist.</p>
-  <div class="erro-form" id="check-erro" role="alert"></div>
-  <input type="hidden" id="check-id">
-  <div class="campo"><label class="lab" for="check-texto">O QUE PRECISA SER FEITO</label><input id="check-texto" maxlength="200" required></div>
-  <div class="campo"><label class="lab" for="check-prazo">PRAZO (OPCIONAL)</label><input id="check-prazo" type="date"></div>
-  <div class="acoes-modal"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button type="submit" class="btn btn-amber">Salvar</button></div>
-</form></div>
+        <div class="fundo" id="modal-confirmar">
+            <div class="modal" role="alertdialog" aria-labelledby="conf-titulo">
+                <h3 id="conf-titulo">Confirmar</h3>
+                <p class="sub" id="conf-texto"></p>
+                <div class="acoes-modal">
+                    <button type="button" class="btn btn-ghost" data-fechar>
+                        Cancelar</button
+                    ><button type="button" class="btn btn-rust" id="conf-ok">
+                        Confirmar
+                    </button>
+                </div>
+            </div>
+        </div>
 
-<div class="fundo" id="modal-confirmar"><div class="modal" role="alertdialog" aria-labelledby="conf-titulo">
-  <h3 id="conf-titulo">Confirmar</h3><p class="sub" id="conf-texto"></p>
-  <div class="acoes-modal"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button type="button" class="btn btn-rust" id="conf-ok">Confirmar</button></div>
-</div></div>
-
-<div id="toasts" aria-live="polite"></div>
-<script src="js/app.js"></script>
-</body>
+        <div id="toasts" aria-live="polite"></div>
+        <script src="js/app.js"></script>
+    </body>
 </html>
